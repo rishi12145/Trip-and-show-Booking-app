@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TripNShow - Flights</title>
+    <link rel="stylesheet" href="css/flights.css">
+   
+</head>
+<body>
+    <header>
+        <h1><a href="index.html">TripNShow</a></h1>
+        <nav>
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="flights.html">Flights</a></li>
+                <li><a href="upcoming-flights.html">Flight Deals</a></li>
+                <li><a href="contact.html">Contact Us</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <div class="hero-content">
+            <h2>Book Your Flight Today!</h2>
+            <p>Discover the best flights with unbeatable prices!</p>
+        </div>
+    </section>
+
+    <section class="container">
+        <h2>Search Flights</h2>
+        <div class="search-container flight-search">
+            <form id="flight-search-form" onsubmit="searchFlights(event)">
+                <div class="form-group">
+                    <label for="departure-city">Departure City:</label>
+                    <input type="text" id="departure-city" name="departureCity" placeholder="e.g., Mumbai" required>
+                </div>
+                <div class="form-group">
+                    <label for="destination-city">Destination City:</label>
+                    <input type="text" id="destination-city" name="destinationCity" placeholder="e.g., Delhi" required>
+                </div>
+                <div class="form-group">
+                    <label for="travel-date">Travel Date:</label>
+                    <input type="date" id="travel-date" name="travelDate" required>
+                </div>
+                <div class="form-group">
+                    <label for="passengers">Passengers:</label>
+                    <input type="number" id="passengers" name="passengers" min="1" value="1" required>
+                </div>
+                <button type="submit">Search Flights</button>
+            </form>
+        </div>
+
+        <h3>Available Flights</h3>
+        <div id="flight-list" class="flight-grid"></div>
+    </section>
+
+    <script type="module">
+        import { requireAuth } from './js/auth.js';
+
+        let allFlights = [];
+
+        async function fetchFlights() {
+            const flightList = document.getElementById('flight-list');
+            flightList.innerHTML = '<p>Loading flights...</p>';
+
+            try {
+                const response = await fetch('http://localhost:5000/api/flights');
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                const raw = await response.text();
+                console.log('API Response:', raw);
+                allFlights = raw ? JSON.parse(raw) : [];
+                console.log('All Flights:', allFlights);
+
+                if (!allFlights || allFlights.length === 0) {
+                    flightList.innerHTML = '<p>No flights available.</p>';
+                    return;
+                }
+
+                displayFlights(allFlights);
+            } catch (error) {
+                console.error('Error fetching flights:', error);
+                flightList.innerHTML = `<p>Error loading flights: ${error.message}. Please try again later.</p>`;
+            }
+        }
+
+        function displayFlights(flights) {
+            const flightList = document.getElementById('flight-list');
+            flightList.innerHTML = '';
+            flights.forEach(flight => {
+                const flightCard = document.createElement('div');
+                flightCard.className = 'flight-card';
+                flightCard.innerHTML = `
+                    <img class="flight-img" src="${flight.image_path || '/images/flights/default.jpg'}" alt="${flight.airline_name || 'Flight Image'}" />
+                    <div class="flight-details">
+                        <h4>${flight.source || 'N/A'} to ${flight.destination || 'N/A'}</h4>
+                        <div class="flight-info">
+                            <p><span class="icon">✈️</span> Airline: ${flight.airline_name || 'N/A'}</p>
+                            <p><span class="icon">🛫</span> Departure: ${flight.departure_time || 'N/A'}</p>
+                            <p><span class="icon">🛬</span> Arrival: ${flight.arrival_time || 'N/A'}</p>
+                            <p><span class="icon">💺</span> Seats Available: ${flight.seats_available || 'N/A'}</p>
+                        </div>
+                        <div class="flight-price">
+                            <span class="discounted-price">₹${flight.price || 'N/A'}</span>
+                            <span class="price-note">per seat</span>
+                        </div>
+                        <button class="book-now">Book Now</button>
+                    </div>
+                `;
+                flightList.appendChild(flightCard);
+                const bookButton = flightCard.querySelector('.book-now');
+                bookButton.addEventListener('click', () => bookFlight(flight.id || 0));
+            });
+        }
+
+        function searchFlights(event) {
+            event.preventDefault();
+            const form = document.getElementById('flight-search-form');
+            const formData = new FormData(form);
+            const departureCity = formData.get('departureCity').toLowerCase().trim();
+            const destinationCity = formData.get('destinationCity').toLowerCase().trim();
+
+            if (!departureCity || !destinationCity) {
+                alert("Please fill out both departure and destination cities.");
+                return;
+            }
+            if (departureCity === destinationCity) {
+                alert("Source and destination cities must be different.");
+                return;
+            }
+
+            console.log('Searching for:', { departureCity, destinationCity });
+
+            const filteredFlights = allFlights.filter(flight =>
+                (flight.source?.toLowerCase().includes(departureCity) || '') &&
+                (flight.destination?.toLowerCase().includes(destinationCity) || '')
+            );
+
+            if (filteredFlights.length === 0) {
+                document.getElementById('flight-list').innerHTML = '<p>No flights found matching your search.</p>';
+            } else {
+                displayFlights(filteredFlights);
+            }
+        }
+
+        function bookFlight(flightId) {
+            console.log('bookFlight called with flightId:', flightId);
+            try {
+                const returnUrl = `flights.html?flightId=${flightId}`;
+                if (!requireAuth(true, returnUrl)) {
+                    return;
+                }
+
+                const form = document.getElementById('flight-search-form');
+                if (!form) {
+                    console.error('Form not found!');
+                    alert("Error: Form not found. Please reload the page.");
+                    return;
+                }
+
+                const formData = new FormData(form);
+                const travelDate = formData.get('travelDate');
+                const passengers = formData.get('passengers');
+
+                if (!travelDate || !passengers) {
+                    alert("Please fill in travel date and number of passengers before booking!");
+                    return;
+                }
+
+                // Find the selected flight
+                const selectedFlight = allFlights.find(flight => flight.id === flightId);
+                if (!selectedFlight) {
+                    alert("Selected flight not found!");
+                    return;
+                }
+
+                // Store booking data in localStorage
+                const bookingData = {
+                    bookingDetails: {
+                        itemType: 'flight',
+                        itemId: flightId,
+                        travelDate: travelDate,
+                        seats: parseInt(passengers),
+                        price: parseFloat(selectedFlight.price)
+                    },
+                    itemDetails: {
+                        id: selectedFlight.id,
+                        airline_name: selectedFlight.airline_name,
+                        source: selectedFlight.source,
+                        destination: selectedFlight.destination,
+                        departure_time: selectedFlight.departure_time,
+                        arrival_time: selectedFlight.arrival_time,
+                        price: parseFloat(selectedFlight.price),
+                        seats_available: selectedFlight.seats_available,
+                        image_path: selectedFlight.image_path
+                    }
+                };
+                localStorage.setItem('bookingData', JSON.stringify(bookingData));
+
+                // Redirect to booking details
+                window.location.href = 'booking-details.html';
+            } catch (error) {
+                console.error('Error in bookFlight:', error);
+                alert(`An error occurred: ${error.message}`);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => fetchFlights());
+    </script>
+</body>
+</html>

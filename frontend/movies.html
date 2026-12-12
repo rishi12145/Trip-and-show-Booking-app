@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TripNShow - Movies</title>
+  <link rel="stylesheet" href="/css/movies.css" />
+  <link rel="stylesheet" href="/css/movie_deals.css" />
+</head>
+<body>
+  <header>
+    <h1><a href="index.html">TripNShow</a></h1>
+    <nav>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="movies.html">Movies</a></li>
+        <li><a href="upcoming-movies.html">Upcoming Movie</a></li>
+        <li><a href="contact.html">Contact Us</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="hero-content">
+      <h2>Book Your Movie Tickets Today!</h2>
+      <p>Enjoy the latest movies in style!</p>
+    </div>
+  </section>
+
+  <section class="container">
+    <h2>Search Movies</h2>
+    <div class="search-container movie-search">
+      <form id="movie-search-form" onsubmit="searchMovies(event)">
+        <div class="form-group">
+          <label for="city">City:</label>
+          <input type="text" id="city" name="city" placeholder="e.g., Mumbai" required />
+        </div>
+        <div class="form-group">
+          <label for="show-date">Show Date:</label>
+          <input type="date" id="show-date" name="showDate" required />
+        </div>
+        <div class="form-group">
+          <label for="tickets">Tickets:</label>
+          <input type="number" id="tickets" name="tickets" min="1" value="1" required />
+        </div>
+        <button type="submit">Search Movies</button>
+      </form>
+    </div>
+
+    <h3>Available Movies</h3>
+    <div id="movie-list" class="movie-grid"></div>
+  </section>
+
+  <script>
+    // Make functions globally accessible
+    window.bookMovie = function(movieId) {
+      console.log('bookMovie called with movieId:', movieId);
+      try {
+        const returnUrl = `movies.html?movieId=${movieId}`;
+        if (!requireAuth(true, returnUrl)) {
+          return;
+        }
+
+        const form = document.getElementById("movie-search-form");
+        if (!form) {
+          console.error('Form not found!');
+          alert("Error: Form not found. Please reload the page.");
+          return;
+        }
+
+        const formData = new FormData(form);
+        const showDate = formData.get("showDate");
+        const tickets = formData.get("tickets");
+
+        if (!showDate || !tickets) {
+          alert("Please fill in show date and number of tickets before booking!");
+          return;
+        }
+
+        const redirectUrl = `booking-details.html?type=movie&id=${movieId}&showDate=${encodeURIComponent(showDate)}&tickets=${tickets}`;
+        console.log('Redirecting to:', redirectUrl);
+        window.location.href = redirectUrl;
+      } catch (error) {
+        console.error('Error in bookMovie:', error);
+        alert(`An error occurred: ${error.message}`);
+      }
+    };
+
+    window.searchMovies = function(event) {
+      event.preventDefault();
+      const form = document.getElementById("movie-search-form");
+      const formData = new FormData(form);
+      const city = formData.get("city").toLowerCase().trim();
+
+      if (!city) {
+        alert("Please fill out the city.");
+        return;
+      }
+
+      const filteredMovies = allMovies.filter((movie) =>
+        movie.cinema_hall?.toLowerCase().includes(city)
+      );
+
+      if (filteredMovies.length === 0) {
+        document.getElementById("movie-list").innerHTML = "<p>No movies found matching your search.</p>";
+      } else {
+        displayMovies(filteredMovies);
+      }
+    };
+
+    let allMovies = [];
+
+    async function fetchMovies() {
+      const movieList = document.getElementById("movie-list");
+      movieList.innerHTML = "<p>Loading movies...</p>";
+
+      try {
+        const response = await fetch("http://localhost:5000/api/movies");
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        const raw = await response.text();
+        allMovies = raw ? JSON.parse(raw) : [];
+
+        if (!allMovies || allMovies.length === 0) {
+          movieList.innerHTML = "<p>No movies available.</p>";
+          return;
+        }
+
+        displayMovies(allMovies);
+      } catch (error) {
+        console.error("Error fetching movies:", error);
+        movieList.innerHTML = `<p>Error loading movies: ${error.message}. Please try again later.</p>`;
+      }
+    }
+
+    function displayMovies(movies) {
+      const movieList = document.getElementById("movie-list");
+      movieList.innerHTML = "";
+      movies.forEach((movie) => {
+        movieList.innerHTML += `
+          <div class="movie-card">
+            <img class="movie-img" src="${movie.image_path || '/images/movies/default.jpg'}" alt="${movie.title || 'Movie Image'}" />
+            <div class="movie-details">
+              <h4>${movie.title || 'N/A'} (${movie.cinema_hall || 'N/A'})</h4>
+              <div class="movie-info">
+                <p><span class="icon">🌐</span> Language: ${movie.language || 'N/A'}</p>
+                <p><span class="icon">🎬</span> Genre: ${movie.genre || 'N/A'}</p>
+                <p><span class="icon">🏙️</span> Location: ${movie.cinema_hall || 'N/A'}</p>
+                <p><span class="icon">📍</span> Map: 
+                  <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(movie.cinema_hall || '')}" target="_blank">
+                    View on Map
+                  </a>
+                </p>
+                <p><span class="icon">💺</span> Seats Available: ${movie.seats_available || 'N/A'}</p>
+              </div>
+              <div class="movie-price">
+                <span class="discounted-price">₹${movie.price || 'N/A'}</span>
+                <span class="price-note">per ticket</span>
+              </div>
+              <button onclick="bookMovie(${movie.id || 0})">Book Now</button>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      // Import auth module
+      import('./js/auth.js').then(module => {
+        window.requireAuth = module.requireAuth;
+        fetchMovies();
+      }).catch(error => {
+        console.error('Error loading auth module:', error);
+      });
+    });
+  </script>
+</body>
+</html>

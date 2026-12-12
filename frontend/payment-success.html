@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TripNShow - Payment Success</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        .success-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .success-card {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            margin: 20px auto;
+            display: block;
+            animation: scaleIn 0.5s ease-out;
+        }
+        .success-message {
+            font-size: 24px;
+            color: #28a745;
+            margin: 20px 0;
+            animation: fadeIn 1s ease-out;
+        }
+        .success-details {
+            font-size: 16px;
+            color: #666;
+            margin: 10px 0;
+            animation: fadeIn 1.5s ease-out;
+        }
+        .booking-details {
+            text-align: left;
+            margin: 30px 0;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 5px;
+            animation: slideIn 1s ease-out;
+        }
+        .booking-details h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+        .booking-details p {
+            margin: 10px 0;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin: 30px 0;
+        }
+        .action-button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            background-color: #ff9966;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .action-button:hover {
+            background-color: #ff5733;
+        }
+        .suggestion-section {
+            margin-top: 40px;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .suggestion-section h3 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        .suggestion-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            padding: 20px;
+        }
+        .suggestion-box {
+            text-decoration: none;
+            color: #333;
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 5px;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+        .suggestion-box:hover {
+            transform: translateY(-5px);
+        }
+        .suggestion-box img {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+        .discount-label {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #ff5733;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 3px;
+            font-size: 12px;
+        }
+        .suggestion-box {
+            position: relative;
+        }
+        @keyframes scaleIn {
+            from { transform: scale(0); }
+            to { transform: scale(1); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes slideIn {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .payment-animation {
+            margin: 20px 0;
+            font-size: 18px;
+            color: #666;
+        }
+        .dotting {
+            display: inline-block;
+            animation: dotting 1s infinite;
+        }
+        @keyframes dotting {
+            0% { content: '⠋'; }
+            10% { content: '⠙'; }
+            20% { content: '⠹'; }
+            30% { content: '⠸'; }
+            40% { content: '⠼'; }
+            50% { content: '⠴'; }
+            60% { content: '⠦'; }
+            70% { content: '⠧'; }
+            80% { content: '⠇'; }
+            90% { content: '⠏'; }
+            100% { content: '⠋'; }
+        }
+    </style>
+</head>
+<body>
+    <div class="success-container">
+        <div class="success-card">
+            <svg class="success-icon" viewBox="0 0 24 24" fill="none" stroke="#28a745" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M9 12l2 2 4-4"></path>
+            </svg>
+            <div class="success-message">Payment Successful!</div>
+            <div class="success-details">Your payment has been processed successfully. Your booking is confirmed!</div>
+            
+            <div class="booking-details" id="booking-info">
+                <h3>Booking Summary</h3>
+                <p><strong>Booking Type:</strong> <span id="booking-type"></span></p>
+                <div id="hotel-fields" style="display: none;">
+                    <p><strong>Check-in Date:</strong> <span id="check-in-date"></span></p>
+                    <p><strong>Check-out Date:</strong> <span id="check-out-date"></span></p>
+                    <p><strong>Number of Guests:</strong> <span id="hotel-guests"></span></p>
+                </div>
+                <div id="flight-fields" style="display: none;">
+                    <p><strong>Departure Date:</strong> <span id="departure-date"></span></p>
+                    <p><strong>Return Date:</strong> <span id="return-date"></span></p>
+                    <p><strong>Number of Passengers:</strong> <span id="flight-passengers"></span></p>
+                </div>
+                <div id="cab-fields" style="display: none;">
+                    <p><strong>Travel Date:</strong> <span id="travel-date"></span></p>
+                    <p><strong>Number of Seats:</strong> <span id="cab-seats"></span></p>
+                </div>
+                <p><strong>Booking ID:</strong> <span id="booking-id"></span></p>
+                <p><strong>Booking Time:</strong> <span id="booking-time"></span></p>
+
+                <h3>Price Details</h3>
+                <div class="price-details">
+                    <p><strong>Base Price:</strong> <span id="base-price"></span></p>
+                    <p><strong>Taxes (18% GST):</strong> <span id="taxes"></span></p>
+                    <p><strong>Total Amount:</strong> <span id="total-price"></span></p>
+                </div>
+
+                <h3>User Details</h3>
+                <p><strong>Name:</strong> <span id="user-name"></span></p>
+                <p><strong>Email:</strong> <span id="user-email"></span></p>
+                <p><strong>Phone:</strong> <span id="user-phone"></span></p>
+                <p><strong>Address:</strong> <span id="user-address"></span></p>
+
+                <h3>Guest Details</h3>
+                <div id="guest-details" style="display: none;"></div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="action-button" id="download-btn">Download Ticket</button>
+                <button class="action-button" id="account-btn">My Account</button>
+                <button class="action-button" id="home-btn">Back to Home</button>
+            </div>
+        </div>
+
+        <div class="suggestion-section">
+            <h3>You Can Also Book Through TripNShow</h3>
+            <div class="suggestion-grid">
+                <a href="flights.html" class="suggestion-box">
+                    <div class="discount-label">25% Off</div>
+                    <img src="images/flight-last.jpg" alt="Flights">
+                    <p>Flights</p>
+                </a>
+                <a href="hotels.html" class="suggestion-box">
+                    <div class="discount-label">20% Off</div>
+                    <img src="images/hotel-last.jpg" alt="Hotels">
+                    <p>Hotels</p>
+                </a>
+                <a href="packages.html" class="suggestion-box">
+                    <div class="discount-label">30% Off</div>
+                    <img src="images/package-last.jpg" alt="Packages">
+                    <p>Packages</p>
+                </a>
+                <a href="buses.html" class="suggestion-box">
+                    <div class="discount-label">22% Off</div>
+                    <img src="images/bus-last.jpg" alt="Buses">
+                    <p>Buses</p>
+                </a>
+                <a href="cabs.html" class="suggestion-box">
+                    <div class="discount-label">25% Off</div>
+                    <img src="images/cab-last.jpg" alt="Cabs">
+                    <p>Cabs</p>
+                </a>
+                <a href="concerts.html" class="suggestion-box">
+                    <div class="discount-label">28% Off</div>
+                    <img src="images/concert-last.jpg" alt="Concerts">
+                    <p>Concerts</p>
+                </a>
+                <a href="sports.html" class="suggestion-box">
+                    <div class="discount-label">20% Off</div>
+                    <img src="images/sports-last.jpg" alt="Sports">
+                    <p>Sports</p>
+                </a>
+                <a href="movies.html" class="suggestion-box">
+                    <div class="discount-label">23% Off</div>
+                    <img src="images/movie-last.jpg" alt="Movies">
+                    <p>Movies</p>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const paymentData = JSON.parse(localStorage.getItem('paymentData'));
+            if (!paymentData) {
+                window.location.href = '/index.html';
+                return;
+            }
+
+            console.log('Payment Success Data:', paymentData); // Debug log
+
+            // Display booking summary
+            document.getElementById('booking-type').textContent = paymentData.itemType;
+            
+            // Show appropriate date field based on booking type
+            switch (paymentData.itemType) {
+                case 'hotel':
+                    document.getElementById('travel-date').textContent = 
+                        `Check-in: ${paymentData.checkInDate} | Check-out: ${paymentData.checkOutDate}`;
+                    document.getElementById('number-of-guests').textContent = paymentData.guests;
+                    break;
+                case 'flight':
+                    document.getElementById('travel-date').textContent = 
+                        `Departure: ${paymentData.departureDate} | Return: ${paymentData.returnDate || 'One Way'}`;
+                    document.getElementById('number-of-guests').textContent = paymentData.passengers;
+                    break;
+                case 'cab':
+                case 'bus':
+                    document.getElementById('travel-date').textContent = paymentData.travelDate;
+                    document.getElementById('number-of-guests').textContent = paymentData.seats;
+                    break;
+                case 'concert':
+                case 'movie':
+                case 'sports':
+                    document.getElementById('travel-date').textContent = paymentData.eventDate;
+                    document.getElementById('number-of-guests').textContent = paymentData.tickets;
+                    break;
+                case 'package':
+                    document.getElementById('travel-date').textContent = 
+                        `${paymentData.startDate} to ${paymentData.endDate}`;
+                    document.getElementById('number-of-guests').textContent = paymentData.guests;
+                    break;
+            }
+
+            // Display booking ID and payment details
+            document.getElementById('booking-id').textContent = paymentData.itemId || 'Pending';
+            document.getElementById('payment-id').textContent = paymentData.payment_id || 'PAY_' + Date.now();
+            document.getElementById('payment-date').textContent = new Date(paymentData.paymentDate).toLocaleString();
+            document.getElementById('payment-method').textContent = paymentData.paymentMethod.toUpperCase();
+
+            // Display guest details
+            const guestDetailsContainer = document.getElementById('guest-details');
+            if (paymentData.guestDetails && paymentData.guestDetails.length > 0) {
+                paymentData.guestDetails.forEach((guest, index) => {
+                    const guestDiv = document.createElement('div');
+                    guestDiv.className = 'guest-item';
+                    
+                    let guestInfo = `<strong>${paymentData.itemType === 'hotel' ? 'Guest' : 
+                                    paymentData.itemType === 'flight' ? 'Passenger' : 
+                                    paymentData.itemType === 'concert' || paymentData.itemType === 'sports' ? 'Attendee' : 
+                                    paymentData.itemType === 'bus' ? 'Passenger' : 
+                                    paymentData.itemType === 'package' ? 'Guest' : 'Traveler'} ${index + 1}:</strong> `;
+                    
+                    guestInfo += `${guest.name} (Age: ${guest.age}`;
+                    
+                    if (guest.gender) {
+                        guestInfo += `, Gender: ${guest.gender}`;
+                    }
+                    if (guest.idProof) {
+                        guestInfo += `, ID Proof: ${guest.idProof}`;
+                    }
+                    
+                    guestInfo += ')';
+                    guestDiv.innerHTML = guestInfo;
+                    guestDetailsContainer.appendChild(guestDiv);
+                });
+            }
+
+            // Display user details
+            if (paymentData.userDetails) {
+                document.getElementById('user-name').textContent = paymentData.userDetails.name;
+                document.getElementById('user-email').textContent = paymentData.userDetails.email;
+                document.getElementById('user-phone').textContent = paymentData.userDetails.phone;
+                document.getElementById('user-address').textContent = paymentData.userDetails.address;
+            }
+
+            // Display price details
+            document.getElementById('base-price').textContent = `₹${(paymentData.paymentAmount / 1.18).toFixed(2)}`;
+            document.getElementById('taxes').textContent = `₹${(paymentData.paymentAmount * 0.18).toFixed(2)}`;
+            document.getElementById('total-price').textContent = `₹${paymentData.paymentAmount.toFixed(2)}`;
+
+            // Handle download ticket button
+            document.getElementById('download-btn').addEventListener('click', () => {
+                // Create a printable version of the ticket
+                const ticketContent = `
+                    <div style="padding: 20px; font-family: Arial, sans-serif;">
+                        <h1 style="text-align: center; color: #ff5733;">TripNShow Booking Confirmation</h1>
+                        <div style="margin: 20px 0;">
+                            <h2>Booking Details</h2>
+                            <p><strong>Booking Type:</strong> ${paymentData.itemType}</p>
+                            <p><strong>Booking ID:</strong> ${paymentData.itemId}</p>
+                            <p><strong>Payment ID:</strong> ${paymentData.payment_id}</p>
+                            <p><strong>Payment Date:</strong> ${new Date(paymentData.paymentDate).toLocaleString()}</p>
+                            <p><strong>Payment Method:</strong> ${paymentData.paymentMethod.toUpperCase()}</p>
+                        </div>
+                        <div style="margin: 20px 0;">
+                            <h2>Travel Details</h2>
+                            ${paymentData.itemType === 'hotel' ? 
+                                `<p><strong>Check-in:</strong> ${paymentData.checkInDate}</p>
+                                 <p><strong>Check-out:</strong> ${paymentData.checkOutDate}</p>` :
+                                paymentData.itemType === 'flight' ?
+                                `<p><strong>Departure:</strong> ${paymentData.departureDate}</p>
+                                 <p><strong>Return:</strong> ${paymentData.returnDate || 'One Way'}</p>` :
+                                `<p><strong>Date:</strong> ${paymentData.travelDate || paymentData.eventDate}</p>`
+                            }
+                        </div>
+                        <div style="margin: 20px 0;">
+                            <h2>Price Details</h2>
+                            <p><strong>Base Price:</strong> ₹${(paymentData.paymentAmount / 1.18).toFixed(2)}</p>
+                            <p><strong>Taxes (18% GST):</strong> ₹${(paymentData.paymentAmount * 0.18).toFixed(2)}</p>
+                            <p><strong>Total Amount:</strong> ₹${paymentData.paymentAmount.toFixed(2)}</p>
+                        </div>
+                    </div>
+                `;
+
+                // Open print dialog
+                const printWindow = window.open('', '_blank');
+                printWindow.document.write(ticketContent);
+                printWindow.document.close();
+                printWindow.print();
+            });
+
+            // Handle account button
+            document.getElementById('account-btn').addEventListener('click', () => {
+                window.location.href = '/account.html';
+            });
+
+            // Handle home button
+            document.getElementById('home-btn').addEventListener('click', () => {
+                window.location.href = '/index.html';
+            });
+        });
+    </script>
+</body>
+</html>

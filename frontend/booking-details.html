@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TripNShow - Booking Details</title>
+    <link rel="stylesheet" href="/css/book-details.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            color: black;
+            text-align: center;
+        }
+        #booking-details {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            border: 1px solid #000000;
+            border-radius: 5px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+        }
+        input, select, button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        button {
+            background-color: #ff9966;
+            border: none;
+            cursor: pointer;
+            color: white;
+            font-weight: bold;
+        }
+        button:hover {
+            background-color: #ff5733;
+        }
+        .booking-info {
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+        }
+        .booking-info h2 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+        .booking-info p {
+            margin: 10px 0;
+            font-size: 16px;
+        }
+        .guest-details {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f0f0f0;
+            border-radius: 5px;
+        }
+        .guest-form {
+            margin-bottom: 15px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .guest-form h3 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+        .form-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .form-row > div {
+            flex: 1;
+        }
+    </style>
+</head>
+<body>
+    <div id="booking-details">
+        <div class="booking-info">
+            <h2>Booking Details</h2>
+            <p><strong>Booking Type:</strong> <span id="booking-type"></span></p>
+            
+            <!-- Hotel specific fields -->
+            <div id="hotel-fields" style="display: none;">
+                <p><strong>Check-in Date:</strong> <span id="check-in-date"></span></p>
+                <p><strong>Check-out Date:</strong> <span id="check-out-date"></span></p>
+                <p><strong>Number of Guests:</strong> <span id="guests"></span></p>
+            </div>
+
+            <!-- Flight specific fields -->
+            <div id="flight-fields" style="display: none;">
+                <p><strong>Travel Date:</strong> <span id="travel-date"></span></p>
+                <p><strong>Number of Seats:</strong> <span id="seats"></span></p>
+            </div>
+
+            <!-- Bus specific fields -->
+            <div id="bus-fields" style="display: none;">
+                <p><strong>Travel Date:</strong> <span id="travel-date"></span></p>
+                <p><strong>Number of Seats:</strong> <span id="seats"></span></p>
+            </div>
+
+            <!-- Cab specific fields -->
+            <div id="cab-fields" style="display: none;">
+                <p><strong>Pickup Date:</strong> <span id="pickup-date"></span></p>
+                <p><strong>Number of Passengers:</strong> <span id="passengers"></span></p>
+            </div>
+
+            <!-- Concert specific fields -->
+            <div id="concert-fields" style="display: none;">
+                <p><strong>Event Date:</strong> <span id="event-date"></span></p>
+                <p><strong>Number of Tickets:</strong> <span id="tickets"></span></p>
+            </div>
+
+            <!-- Movie specific fields -->
+            <div id="movie-fields" style="display: none;">
+                <p><strong>Event Date:</strong> <span id="event-date"></span></p>
+                <p><strong>Number of Tickets:</strong> <span id="tickets"></span></p>
+            </div>
+
+            <!-- Sports specific fields -->
+            <div id="sports-fields" style="display: none;">
+                <p><strong>Event Date:</strong> <span id="event-date"></span></p>
+                <p><strong>Number of Tickets:</strong> <span id="tickets"></span></p>
+            </div>
+
+            <!-- Package specific fields -->
+            <div id="package-fields" style="display: none;">
+                <p><strong>Start Date:</strong> <span id="package-start-date"></span></p>
+                <p><strong>End Date:</strong> <span id="package-end-date"></span></p>
+                <p><strong>Number of Guests:</strong> <span id="package-guests"></span></p>
+            </div>
+
+            <p><strong>Base Price:</strong> <span id="base-price"></span></p>
+            <p><strong>GST:</strong> <span id="gst"></span></p>
+            <p><strong>Total Price:</strong> <span id="total-price"></span></p>
+            <p><strong>Booking ID:</strong> <span id="booking-id"></span></p>
+            <p><strong>Booking Time:</strong> <span id="booking-time"></span></p>
+        </div>
+
+        <div class="form-group">
+            <label for="user-name">Full Name:</label>
+            <input type="text" id="user-name" name="user-name" required>
+        </div>
+
+        <div class="form-group">
+            <label for="user-email">Email:</label>
+            <input type="email" id="user-email" name="user-email" required>
+        </div>
+
+        <div class="form-group">
+            <label for="user-phone">Phone Number:</label>
+            <input type="tel" id="user-phone" name="user-phone" required>
+        </div>
+
+        <div class="form-group">
+            <label for="user-address">Address:</label>
+            <input type="text" id="user-address" name="user-address" required>
+        </div>
+
+        <div class="guest-details">
+            <h2>Guest Details</h2>
+            <div id="guest-forms"></div>
+        </div>
+
+        <button id="proceed-to-payment">Proceed to Payment</button>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Get booking data from localStorage
+            const bookingData = JSON.parse(localStorage.getItem('bookingData'));
+            
+            if (!bookingData || !bookingData.bookingDetails) {
+                alert('Invalid booking details. Please try booking again.');
+                window.location.href = 'index.html';
+                return;
+            }
+
+            const { bookingDetails, itemDetails } = bookingData;
+            
+            // Display booking type
+            document.getElementById('booking-type').textContent = bookingDetails.itemType.charAt(0).toUpperCase() + bookingDetails.itemType.slice(1);
+            
+            // Hide all type-specific fields initially
+            const typeFields = document.querySelectorAll('.type-specific');
+            typeFields.forEach(field => {
+                field.style.display = 'none';
+            });
+            
+            // Show relevant fields based on booking type
+            switch (bookingDetails.itemType) {
+                case 'hotel':
+                    document.getElementById('hotel-fields').style.display = 'block';
+                    document.getElementById('check-in-date').textContent = bookingDetails.checkInDate;
+                    document.getElementById('check-out-date').textContent = bookingDetails.checkOutDate;
+                    document.getElementById('guests').textContent = bookingDetails.guests;
+                    break;
+                case 'flight':
+                    document.getElementById('flight-fields').style.display = 'block';
+                    document.getElementById('travel-date').textContent = bookingDetails.travelDate;
+                    document.getElementById('seats').textContent = bookingDetails.seats;
+                    break;
+                case 'bus':
+                    document.getElementById('bus-fields').style.display = 'block';
+                    document.getElementById('travel-date').textContent = bookingDetails.travelDate;
+                    document.getElementById('seats').textContent = bookingDetails.seats;
+                    break;
+                case 'cab':
+                    document.getElementById('cab-fields').style.display = 'block';
+                    document.getElementById('pickup-date').textContent = bookingDetails.pickupDate;
+                    document.getElementById('passengers').textContent = bookingDetails.passengers;
+                    break;
+                case 'concert':
+                case 'movie':
+                case 'sports':
+                    document.getElementById('event-fields').style.display = 'block';
+                    document.getElementById('event-date').textContent = bookingDetails.eventDate;
+                    document.getElementById('tickets').textContent = bookingDetails.tickets;
+                    break;
+                case 'package':
+                    document.getElementById('package-fields').style.display = 'block';
+                    document.getElementById('package-start-date').textContent = bookingDetails.startDate;
+                    document.getElementById('package-end-date').textContent = bookingDetails.endDate;
+                    document.getElementById('package-guests').textContent = bookingDetails.guests;
+                    break;
+            }
+
+            // Calculate and display price
+            let basePrice = 0;
+            if (bookingDetails.itemType === 'hotel') {
+                const nights = Math.ceil((new Date(bookingDetails.checkOutDate) - new Date(bookingDetails.checkInDate)) / (1000 * 60 * 60 * 24));
+                basePrice = parseFloat(itemDetails.price_per_night) * nights * parseInt(bookingDetails.guests);
+            } else if (bookingDetails.itemType === 'flight' || bookingDetails.itemType === 'bus') {
+                basePrice = parseFloat(itemDetails.price) * parseInt(bookingDetails.seats);
+            } else if (bookingDetails.itemType === 'cab') {
+                basePrice = parseFloat(itemDetails.price) * parseInt(bookingDetails.passengers);
+            } else if (['concert', 'movie', 'sports'].includes(bookingDetails.itemType)) {
+                basePrice = parseFloat(itemDetails.price) * parseInt(bookingDetails.tickets);
+            } else if (bookingDetails.itemType === 'package') {
+                basePrice = parseFloat(itemDetails.price) * parseInt(bookingDetails.guests);
+            }
+
+            const gst = basePrice * 0.18;
+            const totalPrice = basePrice + gst;
+
+            document.getElementById('base-price').textContent = `₹${basePrice.toFixed(2)}`;
+            document.getElementById('gst').textContent = `₹${gst.toFixed(2)}`;
+            document.getElementById('total-price').textContent = `₹${totalPrice.toFixed(2)}`;
+
+            // Generate booking ID
+            const bookingId = Math.floor(Math.random() * 1000000);
+            document.getElementById('booking-id').textContent = bookingId;
+
+            // Display booking time
+            const now = new Date();
+            document.getElementById('booking-time').textContent = now.toLocaleString();
+
+            // Create guest forms based on number of guests
+            const numGuests = bookingDetails.guests || bookingDetails.seats || bookingDetails.passengers || bookingDetails.tickets;
+            createGuestForms(numGuests);
+
+            // Add additional details based on booking type
+            const additionalDetails = document.createElement('div');
+            additionalDetails.className = 'additional-details';
+            
+            switch (bookingDetails.itemType) {
+                case 'flight':
+                    additionalDetails.innerHTML = `
+                        <p><strong>Airline:</strong> ${itemDetails.airline_name}</p>
+                        <p><strong>From:</strong> ${itemDetails.source}</p>
+                        <p><strong>To:</strong> ${itemDetails.destination}</p>
+                        <p><strong>Departure Time:</strong> ${itemDetails.departure_time}</p>
+                        <p><strong>Arrival Time:</strong> ${itemDetails.arrival_time}</p>
+                    `;
+                    break;
+                case 'hotel':
+                    additionalDetails.innerHTML = `
+                        <p><strong>Hotel Name:</strong> ${itemDetails.name}</p>
+                        <p><strong>Location:</strong> ${itemDetails.location}</p>
+                        <p><strong>Room Type:</strong> ${itemDetails.room_type}</p>
+                        <p><strong>Check-in Time:</strong> ${itemDetails.check_in}</p>
+                        <p><strong>Check-out Time:</strong> ${itemDetails.check_out}</p>
+                    `;
+                    break;
+                case 'bus':
+                    additionalDetails.innerHTML = `
+                        <p><strong>Bus Operator:</strong> ${itemDetails.operator_name}</p>
+                        <p><strong>From:</strong> ${itemDetails.source}</p>
+                        <p><strong>To:</strong> ${itemDetails.destination}</p>
+                        <p><strong>Departure Time:</strong> ${itemDetails.departure_time}</p>
+                        <p><strong>Arrival Time:</strong> ${itemDetails.arrival_time}</p>
+                    `;
+                    break;
+                case 'cab':
+                    additionalDetails.innerHTML = `
+                        <p><strong>Cab Type:</strong> ${itemDetails.cab_type}</p>
+                        <p><strong>Pickup Location:</strong> ${itemDetails.pickup_location}</p>
+                        <p><strong>Drop Location:</strong> ${itemDetails.drop_location}</p>
+                    `;
+                    break;
+                case 'concert':
+                case 'movie':
+                case 'sports':
+                    additionalDetails.innerHTML = `
+                        <p><strong>Event Name:</strong> ${itemDetails.name || itemDetails.title}</p>
+                        <p><strong>Venue:</strong> ${itemDetails.venue || itemDetails.cinema_hall}</p>
+                        <p><strong>Time:</strong> ${itemDetails.time || itemDetails.show_time}</p>
+                    `;
+                    break;
+                case 'package':
+                    additionalDetails.innerHTML = `
+                        <p><strong>Package Name:</strong> ${itemDetails.title}</p>
+                        <p><strong>Location:</strong> ${itemDetails.location}</p>
+                        <p><strong>Description:</strong> ${itemDetails.description}</p>
+                    `;
+                    break;
+            }
+
+            document.querySelector('.booking-info').appendChild(additionalDetails);
+        });
+
+        function createGuestForms(numGuests) {
+            const guestFormsContainer = document.getElementById('guest-forms');
+            guestFormsContainer.innerHTML = '';
+
+            for (let i = 1; i <= numGuests; i++) {
+                const guestForm = document.createElement('div');
+                guestForm.className = 'guest-form';
+                guestForm.innerHTML = `
+                    <h3>Guest ${i} Details</h3>
+                    <div class="form-group">
+                        <label for="guest-name-${i}">Full Name:</label>
+                        <input type="text" id="guest-name-${i}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="guest-age-${i}">Age:</label>
+                        <input type="number" id="guest-age-${i}" min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="guest-gender-${i}">Gender:</label>
+                        <select id="guest-gender-${i}" required>
+                            <option value="">Select Gender</option>
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                `;
+                guestFormsContainer.appendChild(guestForm);
+            }
+        }
+
+        // Add event listener for proceed to payment button
+        document.getElementById('proceed-to-payment').addEventListener('click', () => {
+            // Validate user details
+            const userDetails = {
+                name: document.getElementById('user-name').value,
+                email: document.getElementById('user-email').value,
+                phone: document.getElementById('user-phone').value,
+                address: document.getElementById('user-address').value
+            };
+
+            if (!userDetails.name || !userDetails.email || !userDetails.phone || !userDetails.address) {
+                alert('Please fill in all user details');
+                return;
+            }
+
+            // Validate guest details
+            const guestForms = document.querySelectorAll('.guest-form');
+            const guestDetails = [];
+
+            for (let i = 0; i < guestForms.length; i++) {
+                const guestForm = guestForms[i];
+                const guestDetail = {
+                    name: document.getElementById(`guest-name-${i + 1}`).value,
+                    age: document.getElementById(`guest-age-${i + 1}`).value,
+                    gender: document.getElementById(`guest-gender-${i + 1}`).value
+                };
+
+                if (!guestDetail.name || !guestDetail.age || !guestDetail.gender) {
+                    alert(`Please fill in all details for Guest ${i + 1}`);
+                    return;
+                }
+
+                guestDetails.push(guestDetail);
+            }
+
+            // Get booking data from localStorage
+            const bookingData = JSON.parse(localStorage.getItem('bookingData'));
+            
+            // Update booking data with user and guest details
+            bookingData.userDetails = userDetails;
+            bookingData.guestDetails = guestDetails;
+            
+            // Store updated booking data
+            localStorage.setItem('bookingData', JSON.stringify(bookingData));
+            
+            // Redirect to payment page
+            window.location.href = 'payment.html';
+        });
+    </script>
+</body>
+</html>

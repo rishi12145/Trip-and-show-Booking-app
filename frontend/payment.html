@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TripNShow - Payment</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            color: black;
+            text-align: center;
+        }
+        #payment-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            border: 1px solid #000000;
+            border-radius: 5px;
+        }
+        .booking-summary {
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+        }
+        .booking-summary h2 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+        .booking-summary p {
+            margin: 10px 0;
+            font-size: 16px;
+        }
+        .guest-list {
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #f0f0f0;
+            border-radius: 5px;
+        }
+        .guest-list h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+        .guest-item {
+            margin-bottom: 10px;
+            padding: 10px;
+            background-color: white;
+            border-radius: 5px;
+        }
+        .payment-options {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+        }
+        .payment-option {
+            margin: 10px 0;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .payment-option:hover {
+            background-color: #f0f0f0;
+        }
+        .payment-option.selected {
+            background-color: #ff9966;
+            color: white;
+        }
+        button {
+            width: 100%;
+            padding: 15px;
+            margin-top: 20px;
+            background-color: #ff9966;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #ff5733;
+        }
+        .price-details {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f0f0f0;
+            border-radius: 5px;
+        }
+        .price-details h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+        }
+        .total-price {
+            font-size: 24px;
+            font-weight: bold;
+            color: #ff5733;
+            margin-top: 20px;
+        }
+        .payment-animation {
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+            font-size: 18px;
+            color: #666;
+        }
+        .dotting {
+            display: inline-block;
+            animation: dotting 1s infinite;
+        }
+        @keyframes dotting {
+            0% { content: '⠋'; }
+            10% { content: '⠙'; }
+            20% { content: '⠹'; }
+            30% { content: '⠸'; }
+            40% { content: '⠼'; }
+            50% { content: '⠴'; }
+            60% { content: '⠦'; }
+            70% { content: '⠧'; }
+            80% { content: '⠇'; }
+            90% { content: '⠏'; }
+            100% { content: '⠋'; }
+        }
+    </style>
+</head>
+<body>
+    <div id="payment-container">
+        <div class="booking-summary">
+            <h2>Booking Summary</h2>
+            <p><strong>Booking Type:</strong> <span id="booking-type"></span></p>
+            <p><strong>Travel Date:</strong> <span id="travel-date"></span></p>
+            <p><strong>Number of Guests:</strong> <span id="number-of-guests"></span></p>
+            <p><strong>Booking ID:</strong> <span id="booking-id"></span></p>
+        </div>
+
+        <div class="guest-list">
+            <h3>Guest Details</h3>
+            <div id="guest-details"></div>
+        </div>
+
+        <div class="price-details">
+            <h3>Price Details</h3>
+            <div class="price-row">
+                <span>Base Price:</span>
+                <span id="base-price"></span>
+            </div>
+            <div class="price-row">
+                <span>Taxes & Fees:</span>
+                <span id="gst"></span>
+            </div>
+            <div class="total-price">
+                Total: <span id="total-price"></span>
+            </div>
+        </div>
+
+        <div class="payment-options">
+            <h3>Select Payment Method</h3>
+            <div class="payment-option" onclick="selectPayment('credit-card')">
+                <input type="radio" name="payment" id="credit-card" value="credit-card">
+                <label for="credit-card">Credit Card</label>
+            </div>
+            <div class="payment-option" onclick="selectPayment('debit-card')">
+                <input type="radio" name="payment" id="debit-card" value="debit-card">
+                <label for="debit-card">Debit Card</label>
+            </div>
+            <div class="payment-option" onclick="selectPayment('upi')">
+                <input type="radio" name="payment" id="upi" value="upi">
+                <label for="upi">UPI</label>
+            </div>
+            <div class="payment-option" onclick="selectPayment('net-banking')">
+                <input type="radio" name="payment" id="net-banking" value="net-banking">
+                <label for="net-banking">Net Banking</label>
+            </div>
+        </div>
+
+        <div id="payment-status"></div>
+        <button id="confirm-payment">Confirm Payment</button>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const bookingData = JSON.parse(localStorage.getItem('bookingData'));
+            if (!bookingData) {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            console.log('Payment Booking Data:', bookingData); // Debug log
+
+            const { bookingDetails, itemDetails } = bookingData;
+
+            // Display booking summary based on type
+            document.getElementById('booking-type').textContent = bookingDetails.itemType;
+            
+            // Show appropriate date field based on booking type
+            switch (bookingDetails.itemType) {
+                case 'hotel':
+                    document.getElementById('travel-date').textContent = 
+                        `Check-in: ${bookingDetails.checkInDate} | Check-out: ${bookingDetails.checkOutDate}`;
+                    document.getElementById('number-of-guests').textContent = bookingDetails.guests;
+                    break;
+                case 'flight':
+                    document.getElementById('travel-date').textContent = bookingDetails.travelDate;
+                    document.getElementById('number-of-guests').textContent = bookingDetails.seats;
+                    break;
+                case 'cab':
+                case 'bus':
+                    document.getElementById('travel-date').textContent = bookingDetails.travelDate;
+                    document.getElementById('number-of-guests').textContent = bookingDetails.passengers || bookingDetails.seats;
+                    break;
+                case 'concert':
+                case 'movie':
+                case 'sports':
+                    document.getElementById('travel-date').textContent = bookingDetails.eventDate;
+                    document.getElementById('number-of-guests').textContent = bookingDetails.tickets;
+                    break;
+                case 'package':
+                    document.getElementById('travel-date').textContent = 
+                        `${bookingDetails.startDate} to ${bookingDetails.endDate}`;
+                    document.getElementById('number-of-guests').textContent = bookingDetails.guests;
+                    break;
+            }
+
+            // Display booking ID
+            document.getElementById('booking-id').textContent = bookingDetails.itemId || 'Pending';
+
+            // Display guest details
+            const guestDetailsContainer = document.getElementById('guest-details');
+            if (bookingData.guestDetails && bookingData.guestDetails.length > 0) {
+                bookingData.guestDetails.forEach((guest, index) => {
+                    const guestDiv = document.createElement('div');
+                    guestDiv.className = 'guest-item';
+                    
+                    let guestInfo = `<strong>${bookingDetails.itemType === 'hotel' ? 'Guest' : 
+                                    bookingDetails.itemType === 'flight' ? 'Passenger' : 
+                                    bookingDetails.itemType === 'concert' || bookingDetails.itemType === 'sports' ? 'Attendee' : 
+                                    bookingDetails.itemType === 'bus' ? 'Passenger' : 
+                                    bookingDetails.itemType === 'package' ? 'Guest' : 'Traveler'} ${index + 1}:</strong> `;
+                    
+                    guestInfo += `${guest.name} (Age: ${guest.age}`;
+                    
+                    if (guest.gender) {
+                        guestInfo += `, Gender: ${guest.gender}`;
+                    }
+                    if (guest.idProof) {
+                        guestInfo += `, ID Proof: ${guest.idProof}`;
+                    }
+                    
+                    guestInfo += ')';
+                    guestDiv.innerHTML = guestInfo;
+                    guestDetailsContainer.appendChild(guestDiv);
+                });
+            }
+
+            // Calculate and display price details
+            let basePrice = 0;
+            if (bookingDetails.itemType === 'hotel') {
+                const nights = Math.ceil((new Date(bookingDetails.checkOutDate) - new Date(bookingDetails.checkInDate)) / (1000 * 60 * 60 * 24));
+                basePrice = parseFloat(itemDetails.price_per_night) * nights * parseInt(bookingDetails.guests);
+            } else if (bookingDetails.itemType === 'flight' || bookingDetails.itemType === 'bus') {
+                basePrice = parseFloat(itemDetails.price) * parseInt(bookingDetails.seats);
+            } else if (bookingDetails.itemType === 'cab') {
+                basePrice = parseFloat(itemDetails.price) * parseInt(bookingDetails.passengers);
+            } else if (['concert', 'movie', 'sports'].includes(bookingDetails.itemType)) {
+                basePrice = parseFloat(itemDetails.price) * parseInt(bookingDetails.tickets);
+            } else if (bookingDetails.itemType === 'package') {
+                basePrice = parseFloat(itemDetails.price) * parseInt(bookingDetails.guests);
+            }
+
+            const gst = basePrice * 0.18;
+            const totalPrice = basePrice + gst;
+
+            document.getElementById('base-price').textContent = `₹${basePrice.toFixed(2)}`;
+            document.getElementById('gst').textContent = `₹${gst.toFixed(2)}`;
+            document.getElementById('total-price').textContent = `₹${totalPrice.toFixed(2)}`;
+
+            // Handle payment selection
+            const paymentOptions = document.querySelectorAll('.payment-option');
+            paymentOptions.forEach(option => {
+                option.addEventListener('click', () => {
+                    paymentOptions.forEach(opt => opt.classList.remove('selected'));
+                    option.classList.add('selected');
+                });
+            });
+
+            // Handle payment confirmation
+            document.getElementById('confirm-payment').addEventListener('click', () => {
+                const selectedPayment = document.querySelector('input[name="payment"]:checked');
+                if (!selectedPayment) {
+                    alert('Please select a payment method');
+                    return;
+                }
+
+                // Show payment processing animation
+                const paymentStatus = document.getElementById('payment-status');
+                paymentStatus.innerHTML = '<div class="payment-animation">Processing Payment<span class="dotting"></span></div>';
+                
+                // Simulate payment processing
+                setTimeout(() => {
+                    // Store payment details
+                    const paymentData = {
+                        ...bookingData,
+                        paymentMethod: selectedPayment.value,
+                        paymentStatus: 'success',
+                        paymentAmount: totalPrice,
+                        paymentDate: new Date().toISOString()
+                    };
+                    localStorage.setItem('paymentData', JSON.stringify(paymentData));
+                    
+                    // Redirect to success page
+                    window.location.href = '/payment-success.html';
+                }, 2000);
+            });
+        });
+
+        function selectPayment(method) {
+            document.querySelectorAll('.payment-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            document.querySelector(`#${method}`).parentElement.classList.add('selected');
+        }
+    </script>
+</body>
+</html>
